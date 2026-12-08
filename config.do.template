@@ -20,6 +20,9 @@ Instructions:
 //   global work_root "C:/Users/YourName/Documents/.../CIV SMC Coverage"
 //   global data_root "$work_root/Data_NoPII"
 //
+// data_root also holds Sampled_PSUs/ (the PSU sample and replacement lists with
+// the population estimate each PSU was drawn with), which step 02 needs.
+//
 // Outputs are written to $work_root/Pipeline_outputs, $work_root/Results
 // (and Results/Stata_versions, Results/Figures) and $work_root/Log.
 

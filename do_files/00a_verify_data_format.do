@@ -99,8 +99,52 @@ assert missing(a12_vist_outcome)  if Listing_el03_eligible != "Eligible"
 assert missing(consent_given) if a12_vist_outcome != 1
 
 * ---- other files exist
-foreach f in psu_tracker {
+foreach f in psu_tracker frame_phase1 frame_phase2 frame_repl {
     confirm file "${`f'}"
 }
+
+* ---- PSU sampling frame (used for the stage-1 weight in step 02)
+* Phase 1 + Phase 2 = the 200 priority PSUs (100 per department); the
+* replacement list holds the remaining frame cells.
+tempfile frame
+use "$frame_phase1", clear
+assert _N == 60
+append using "$frame_phase2"
+assert _N == 200
+append using "$frame_repl"
+assert _N == 2117
+isid psu_id
+assert est_pop > 0 & !missing(est_pop)
+gen byte _dik = substr(adm2, 1, 4) == "Diko"
+gen byte _sin = substr(adm2, 1, 3) == "Sin"
+assert _dik + _sin == 1
+quietly count if _dik & sample_group != "Replacement"
+assert r(N) == 100
+quietly count if _sin & sample_group != "Replacement"
+assert r(N) == 100
+quietly count if _dik
+assert r(N) == 1316
+quietly count if _sin
+assert r(N) == 801
+rename psu_id Psu_psu
+keep Psu_psu sample_group _dik
+save `frame'
+
+* The PSU tracker (File B) links to the frame by the PSU code (Psu_psu):
+* every fielded PSU is a frame cell, priority PSUs are the Phase 1/2 sample,
+* and replacements come from the replacement list. 244 PSUs were fielded
+* (128 in Dikodougou, 116 in Sinematiali).
+use "$psu_tracker", clear
+assert _N == 244
+isid Psu_psu
+merge 1:1 Psu_psu using `frame', keep(master match) generate(_m_frame)
+assert _m_frame == 3
+assert (Psu_psu_type == "Priority")    == (sample_group != "Replacement")
+assert (Psu_psu_type == "Replacement") == (sample_group == "Replacement")
+assert (substr(Psu_state_name, 1, 4) == "Diko") == _dik
+quietly count if _dik
+assert r(N) == 128
+quietly count if !_dik
+assert r(N) == 116
 
 di as result "00a: File A format and headline counts verified."

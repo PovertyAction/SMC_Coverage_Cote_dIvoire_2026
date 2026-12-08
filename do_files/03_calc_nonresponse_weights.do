@@ -9,8 +9,8 @@
 *
 * Input:  $stage\CI_02_weights.dta
 * Output: $stage\CI_03_weighted.dta (adds disposition, nr_cell,
-*             n_base_cell, n_respondent_cell, nr_adjustment,
-*             combined_weight)
+*             n_base_cell, n_respondent_cell, w_base_cell, w_resp_cell,
+*             nr_adjustment, combined_weight)
 *         $results\CI_response_rate.csv (.dta in $results_dta)
 *
 * Who is in the sample. Every household listed as eligible was visited
@@ -30,8 +30,10 @@
 *   4 other outcome     A.12 = "Other (specify)": no usable interview;
 *                       counted as nonresponse
 *
-* nr_adjustment = (respondents + nonrespondents) / respondents within
-* department x urban/rural cells, applied to respondents' design weight.
+* nr_adjustment = design-weighted (respondents + nonrespondents) /
+* design-weighted respondents within department x urban/rural cells, applied
+* to respondents' design weight (stage-1 PSU weight x census weight of 1).
+* The response-rate table below is unweighted counts.
 * ==============================================================
 
 use "$stage\CI_02_weights.dta", clear
@@ -81,13 +83,24 @@ gen byte is_resp = disposition == 1 & !missing(design_weight)
 label var in_base "In the nonresponse base: respondent or counted nonrespondent"
 label var is_resp "Respondent with a design weight"
 
+* Counts (for the response-rate table) and design-weighted totals (for the
+* adjustment). The design weight now varies across PSUs (stage-1 PPS
+* weight), so the adjustment is the ratio of WEIGHTED totals of the base to
+* respondents in the cell. With equal weights it reduces to the count ratio.
+gen double _w_base = design_weight * in_base
+gen double _w_resp = design_weight * is_resp
 bysort nr_cell: egen n_base_cell       = total(in_base)
 bysort nr_cell: egen n_respondent_cell = total(is_resp)
+bysort nr_cell: egen double w_base_cell = total(_w_base)
+bysort nr_cell: egen double w_resp_cell = total(_w_resp)
 assert n_respondent_cell > 0
-gen double nr_adjustment = n_base_cell / n_respondent_cell
+gen double nr_adjustment = w_base_cell / w_resp_cell
 label var n_base_cell       "Respondents + counted nonrespondents in the cell"
 label var n_respondent_cell "Respondents with a design weight in the cell"
-label var nr_adjustment     "n_base_cell / n_respondent_cell"
+label var w_base_cell       "Design-weighted base (respondents + counted nonrespondents) in the cell"
+label var w_resp_cell       "Design-weighted respondents in the cell"
+label var nr_adjustment     "w_base_cell / w_resp_cell"
+drop _w_base _w_resp
 
 di as text "Nonresponse cells:"
 preserve
@@ -100,7 +113,7 @@ restore
 * Combined weight: eligible respondents with a design weight.
 * --------------------------------------------------------------
 gen double combined_weight = design_weight * nr_adjustment if is_resp == 1
-label var combined_weight "design_weight x nr_adjustment; eligible respondents only"
+label var combined_weight "design_weight (stage 1 x census) x nr_adjustment; eligible respondents only"
 count if respondent == 1 & missing(combined_weight)
 di as text "`r(N)' interviewed household(s) have no combined weight (no eligible child on the roster) and drop out of weighted rows:"
 tab disposition if respondent == 1 & missing(combined_weight), missing

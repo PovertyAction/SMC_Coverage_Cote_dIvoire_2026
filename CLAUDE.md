@@ -26,8 +26,10 @@ may be displayed. IPA approves Claude for Public and Internal data only.
 - Defensive programming: assert keys, row counts and merge results instead of assuming.
   `00a_verify_data_format.do` holds the expected counts for the first delivery; if the data
   are re-delivered, update those counts deliberately.
-- Census design: every eligible household in each PSU was visited, so the design weight is 1
-  and there are no backup households. Nonresponse adjustment is the only household weight.
+- Census design: every eligible household in each PSU was visited, so the within-PSU weight is
+  1 and there are no backup households. The design weight is the PSU stage-1 weight (step 02,
+  from `Sampled_PSUs/`: PPS draw plus the random replacement route); the nonresponse
+  adjustment (step 03) is weighted by it. combined_weight = design_weight x nr_adjustment.
 - Survey variables carry value labels, but the steps use the numeric codes. Comment what each
   code means.
 - Respondent = `a12_vist_outcome == 1` and `consent_given == 1`. The analytic sample also
@@ -42,10 +44,12 @@ may be displayed. IPA approves Claude for Public and Internal data only.
 
 ## Status and open decisions
 
-- Pipeline steps 0 to 11 run end to end on the first delivery (December 2026).
-- Open assumptions for the study team are listed in the README: stage-1 PSU weight (none
-  applied), child-level weighting, interviews with no eligible child, and the definition of
-  "campaign missed the household" in step 9.
+- Pipeline steps 0 to 12 run end to end on the first delivery (December 2026). The stage-1 PSU
+  weight was added on 8 December 2026 (earlier estimates treated PSUs as self-weighting); step 12
+  compares the weightings.
+- Open assumptions for the study team are listed in the README: how the stage-1 weight treats
+  the replacement PSUs, child-level weighting, interviews with no eligible child, and the
+  definition of "campaign missed the household" in step 9.
 - Not carried over from Nigeria: the security-exclusion pipeline, the LGA map (step 12, Python),
   and the phase 1 / phase 2 split.
 

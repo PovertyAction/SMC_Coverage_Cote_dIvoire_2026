@@ -17,9 +17,10 @@
 * DESIGN DIFFERENCE FROM NIGERIA. Nigeria drew up to 11 households per PSU
 * from a fresh listing. Here every eligible household (at least one child aged
 * 3-59 months) in each selected PSU was visited: a household CENSUS within
-* PSUs. So there is no within-PSU selection probability (step 02 sets the
-* household design weight to 1), and backup households do not exist.
-* Nonresponse adjustment (step 03) is the only household-level weight.
+* PSUs. So there is no within-PSU selection probability (the within-PSU
+* weight is 1), and backup households do not exist. The design weight is the
+* stage-1 (PSU) weight from step 02, built from the PPS draw of PSUs and the
+* replacement route; step 03 multiplies in the nonresponse adjustment.
 *
 * Run this file to run everything, in order. Every step is called from
 * here and the number is the run order. Each step reads the previous
@@ -35,15 +36,15 @@
 *   03  03_calc_nonresponse_weights.do  CI_02 -> CI_03_weighted
 *   04  04_construct_indicators.do CI_03 -> CI_04_constructed
 *   05  05_construct_covariates.do CI_04 -> CI_05_covariates
-*   06-11 coverage outputs         CI_05 -> outputs (independent steps):
+*   06-12 coverage outputs         CI_05 -> outputs (independent steps):
 *                                  06 coverage indicators, 07 by covariates
 *                                  and models, 08 robustness, 09 reasons for
 *                                  non-coverage, 10 by sub-area, 11 recall
-*                                  period
+*                                  period, 12 sensitivity to the stage-1 weight
 *
 * Local paths: copy config.do.template to config.do (gitignored) and set
 *   global work_root "<project folder>"
-*   global data_root "<folder holding the no-PII data files>"
+*   global data_root "<folder holding the no-PII data files, incl. Sampled_PSUs/>"
 * NO DATA LIVES IN THIS REPO (see .gitignore).
 *
 * Usage (Windows, from the project's Stata wrapper):
@@ -114,7 +115,7 @@ log using "$logs/${logname}.log", replace text
 * Run the steps, timing each. Timings are appended to
 * $logs/step_timings.csv (run time stamp, step, script, seconds).
 * --------------------------------------------------------------
-local steps `" "0 00a_verify_data_format" "1 01_prep_merged_data" "2 02_calc_design_weights" "3 03_calc_nonresponse_weights" "4 04_construct_indicators" "5 05_construct_covariates" "6 06_coverage_indicators" "7 07_coverage_by_covariates" "8 08_robustness_indicators" "9 09_reasons_for_noncoverage" "10 10_coverage_by_subarea" "11 11_recall_period_summary" "'
+local steps `" "0 00a_verify_data_format" "1 01_prep_merged_data" "2 02_calc_design_weights" "3 03_calc_nonresponse_weights" "4 04_construct_indicators" "5 05_construct_covariates" "6 06_coverage_indicators" "7 07_coverage_by_covariates" "8 08_robustness_indicators" "9 09_reasons_for_noncoverage" "10 10_coverage_by_subarea" "11 11_recall_period_summary" "12 12_weight_sensitivity" "'
 local runstamp = subinstr("`c(current_date)' `c(current_time)'", ",", "", .)
 
 capture confirm file "$logs/step_timings.csv"

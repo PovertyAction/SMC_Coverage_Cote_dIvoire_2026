@@ -19,9 +19,10 @@ The survey used a two-stage design: PSUs (enumeration areas) selected first, the
 listing in each PSU, then a **census of all eligible households** (at least one child aged
 3 to 59 months), one selected child per interviewed household. A respondent is a household
 with a completed interview (`a12_vist_outcome == 1` and consent given) and a selected child.
-Estimates are weighted by the design weight (1, because every eligible household was visited)
-times a nonresponse adjustment within department by urban/rural cells, with PSUs as clusters
-and departments as strata.
+Estimates are weighted by a PSU (stage-1) weight, the inverse of the probability that the PSU was
+fielded (PPS draw from the frame, plus the replacement route), times a nonresponse adjustment
+within department by urban/rural cells. The within-PSU weight is 1 because every eligible
+household was visited. PSUs are clusters and departments are strata.
 
 Fieldwork ran 19 October to 15 November 2026, plus 21 to 22 November in five PSUs. In all,
 201 PSUs (101 in Dikodougou, 100 in Sinematiali; 30 are replacements for empty priority
@@ -33,8 +34,8 @@ child's last cycle refer to cycle 4.
 |---|---|---|
 | 0 | `00a_verify_data_format.do` | Checks the delivered file against what the pipeline expects (keys, required variables, headline counts). Stops if anything differs. |
 | 1 | `01_prep_merged_data.do` | Loads the household-level merged file (File A), sets the department (stratum), sub-area and urban/rural variables, defines respondents. |
-| 2 | `02_calc_design_weights.do` | Census pool size and design weight (= 1). |
-| 3 | `03_calc_nonresponse_weights.do` | Household disposition, nonresponse adjustment, combined weight, response-rate table. |
+| 2 | `02_calc_design_weights.do` | PSU stage-1 weight from the sampling files (PPS draw plus replacement route), census pool size, design weight. |
+| 3 | `03_calc_nonresponse_weights.do` | Household disposition, design-weighted nonresponse adjustment, combined weight, response-rate table. |
 | 4 | `04_construct_indicators.do` | SMC coverage indicators (Day 1, four cycles, full course, card, supervision) and recall periods. |
 | 5 | `05_construct_covariates.do` | Covariates and household wealth index. |
 | 6 | `06_coverage_indicators.do` | Weighted coverage estimates with cluster-corrected 95% CIs. |
@@ -43,17 +44,18 @@ child's last cycle refer to cycle 4.
 | 9 | `09_reasons_for_noncoverage.do` | Why children were not covered: every child in one category (fully covered; campaign missed the household; campaign came but did not work; household-side barrier; unknown), split by reason. |
 | 10 | `10_coverage_by_subarea.do` | Coverage by sub-area (the seven `lga_name` areas) within department. |
 | 11 | `11_recall_period_summary.do` | Days between interview and the end of each SMC cycle. |
+| 12 | `12_weight_sensitivity.do` | Headline estimates under four weightings: main, PPS weight for every PSU, nonresponse only, unweighted. |
 
 ## How this differs from the Nigeria pipeline
 
 | | Nigeria | Cote d'Ivoire |
 |---|---|---|
 | Within-PSU design | Up to 11 households drawn per PSU, with backups | Census of every eligible household |
-| Design weight | `1 / min(1, 11/N_j)` | 1 |
+| Household design weight | `1 / min(1, 11/N_j)` | 1 (census); the PSU stage-1 weight carries the design |
 | Strata / cells | State; state by urban/rural | Department; department by urban/rural |
 | SMC cycles | 3 (Gombe asked about cycle 2) | 4, all respondents asked about cycle 4 |
 | Other children (Z.01) | 11 slots | 7 slots |
-| PSU frame files | Preload workbooks and sample files | Not available; PSU attributes come from File A (`Psu_*`) |
+| PSU frame files | Preload workbooks and sample files | `Sampled_PSUs/` in the data folder (Phase 1, Phase 2, replacement lists, seed log); PSU attributes also in File A (`Psu_*`) |
 | Value labels | None | Present on survey variables |
 | Security-exclusion pipeline, LGA map, phases | Yes | Not carried over |
 
@@ -93,7 +95,7 @@ Nothing is stored in this repo. All paths come from `config.do`.
 
 | Folder (under `work_root`) | Contents |
 |---|---|
-| `Data_NoPII/` (`data_root`) | Delivered data: File A, File B (PSU tracker), listing and survey files, codebook. |
+| `Data_NoPII/` (`data_root`) | Delivered data: File A, File B (PSU tracker), listing and survey files, codebook, and `Sampled_PSUs/` (the PSU sample and replacement lists, `seed_log.txt`). |
 | `Pipeline_outputs/` | Intermediate stage files `CI_01` to `CI_05`. |
 | `Results/` | Estimates and tables used to build report tables (CSV), `Stata_versions/`, `Figures/`. |
 | `Log/` | `00_master.log` and `step_timings.csv`. |
@@ -109,9 +111,15 @@ py do_files/tools/make_keep_vars.py "<path to File A .dta>"
 
 ## Open assumptions for the study team
 
-- **Stage-1 PSU weight.** PSUs are treated as self-weighting (no weight for the PSU selection
-  probability or for the replacement of 30 empty priority PSUs). The frame and selection
-  probabilities were not in the delivered files. See the header of step 2.
+- **Stage-1 PSU weight.** Built in step 2 from `Sampled_PSUs/`. Priority PSUs (100 per
+  department) were drawn by systematic PPS on the frame's population estimate, probability
+  `100 * est_pop / S_d`. Replacements came off a randomly ordered list (order unrelated to size),
+  so a cell's probability of being fielded is that probability plus `(1 - it) * k_d / list size`.
+  Assumptions: "Phase 1" and "Phase 2" were drawn together and are one PPS sample (the exact
+  two-pass probability differs by under 3%); the number of replacements fielded is treated as
+  fixed; Sinematiali's replacements, taken out of strict list order, are treated as random. Step 12
+  shows the estimates move by at most about 0.2 points at the department level. See the header of
+  step 2.
 - **One selected child per household.** Coverage is for the selected child with the household
   as the unit, as in Nigeria. A child-level weight (number of eligible children in the
   household) is not applied. See the header of step 2.

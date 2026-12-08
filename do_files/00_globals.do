@@ -36,6 +36,16 @@ global code       "$project_path/do_files"
 global merged_file "$clean_data/CI_SMC_Household_merged_Listing_survey_PSU_Tracker_No_PII.dta"
 global psu_tracker "$clean_data/PSU_Status_Tracker.dta"
 
+* PSU sampling files (PSU-level: code, department, estimated population).
+* The 200 priority PSUs are the Phase 1 and Phase 2 samples (100 per
+* department; both phases were drawn together, so there is no practical
+* difference between them); the replacement list holds the other frame cells
+* in the (random) order they were to be used. Together they are the whole
+* frame (2,117 cells). seed_log.txt in the same folder documents the draw.
+global frame_phase1 "$data_root/Sampled_PSUs/Phase1_PSU_Sample.dta"
+global frame_phase2 "$data_root/Sampled_PSUs/Phase_2_PSUs/Phase2_PSU_Sample.dta"
+global frame_repl   "$data_root/Sampled_PSUs/Replacement_PSUs/Replacement_PSU_Sample.dta"
+
 * --------------------------------------------------------------
 * Outputs. Nothing is written inside the repo: intermediate datasets and
 * results live in the project root folder ($work_root, set in config.do):

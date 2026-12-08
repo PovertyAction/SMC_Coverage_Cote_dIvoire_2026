@@ -7,8 +7,7 @@ table and the repository layout.
 
 - Git
 - Stata 18 (the master do-file declares `version 18`)
-- Python 3 with pandas, numpy, matplotlib and geopandas, only for step 12 (the LGA map) and for
-  regenerating the variable keep-list
+- Python 3 with pandas, only for regenerating the variable keep-list
 - The delivered data (outside the repo): `Clean_data_noPII/` and `Sample/`
 - Optional: `just`, `uv`, `markdownlint-cli2`, and the Stata packages listed in
   `.config/stata/stata_requirements.txt` (`just stata-setup` installs them)
@@ -43,7 +42,7 @@ or, in Stata, `cd` into the repo and `do do_files/00_master.do`. The master:
 1. finds the repo root through the `.here` file and loads `config.do`;
 2. runs `00a_verify_data_format.do`, which stops with an error if the delivered files differ
    from what the pipeline expects;
-3. runs steps 1 to 11 in order and logs each step's time to `Log/step_timings.csv`.
+3. runs steps 1 to 12 in order and logs each step's time to `Log/step_timings.csv`.
 
 Afterwards check `Log/00_master.log` for errors (lines starting `r(`) and look in
 `Results/` for the CSV tables.
@@ -59,7 +58,7 @@ global stop_step  8
 do "do_files/00_master.do"
 ```
 
-Steps 6 to 11 read the stage file from step 5, so run steps 0 to 5 first.
+Steps 6 to 12 read the stage file from step 5, so run steps 0 to 5 first.
 
 ## Adding variables or steps
 
