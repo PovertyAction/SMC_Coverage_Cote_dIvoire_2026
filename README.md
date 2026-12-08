@@ -2,8 +2,7 @@
 
 Stata pipeline that turns the household listing and coverage survey data from the 2026
 seasonal malaria chemoprevention (SMC) coverage survey in the departments of Dikodougou and
-Sinematiali into weighted coverage estimates, with checks at each step. It is adapted from
-the Nigeria SMC coverage pipeline (`SMC_Coverage_Nigeria_2026`).
+Sinematiali into weighted coverage estimates, with checks at each step. 
 
 > [!WARNING]
 > NEVER COMMIT DATA FILES TO GITHUB. This repository holds code only: data, intermediate
@@ -15,10 +14,10 @@ the Nigeria SMC coverage pipeline (`SMC_Coverage_Nigeria_2026`).
 
 ## What the pipeline does
 
-The survey used a two-stage design: PSUs (enumeration areas) selected first, then a household
-listing in each PSU, then a **census of all eligible households** (at least one child aged
-3 to 59 months), one selected child per interviewed household. A respondent is a household
-with a completed interview (`a12_vist_outcome == 1` and consent given) and a selected child.
+The survey used a gridded population sample, starting with grid cells covering the entire study area and dividing the geography into roughly equal population polygons using Worldpop top-down population projections. Areas with zero population were discarded. In each of the two departments, Dikodougou and Siniamitiali, 100 grid cells (primary sampling units or PSUs) were randomly selected with probability proportional to estimated population size (PPS), followed by a complete census of households in the sampled PSUs.
+Households with at least one child aged 3 to 59 months were determined eligible and surveyed. 
+One child per interviewed household in that age range was selected at random as the focal child for the interview.
+A respondent is a household with a completed interview (`a12_vist_outcome == 1` and consent given) and a selected child.
 Estimates are weighted by a PSU (stage-1) weight, the inverse of the probability that the PSU was
 fielded (PPS draw from the frame, plus the replacement route), times a nonresponse adjustment
 within department by urban/rural cells. The within-PSU weight is 1 because every eligible
@@ -45,19 +44,6 @@ child's last cycle refer to cycle 4.
 | 10 | `10_coverage_by_subarea.do` | Coverage by sub-area (the seven `lga_name` areas) within department. |
 | 11 | `11_recall_period_summary.do` | Days between interview and the end of each SMC cycle. |
 | 12 | `12_weight_sensitivity.do` | Headline estimates under four weightings: main, PPS weight for every PSU, nonresponse only, unweighted. |
-
-## How this differs from the Nigeria pipeline
-
-| | Nigeria | Cote d'Ivoire |
-|---|---|---|
-| Within-PSU design | Up to 11 households drawn per PSU, with backups | Census of every eligible household |
-| Household design weight | `1 / min(1, 11/N_j)` | 1 (census); the PSU stage-1 weight carries the design |
-| Strata / cells | State; state by urban/rural | Department; department by urban/rural |
-| SMC cycles | 3 (Gombe asked about cycle 2) | 4, all respondents asked about cycle 4 |
-| Other children (Z.01) | 11 slots | 7 slots |
-| PSU frame files | Preload workbooks and sample files | `Sampled_PSUs/` in the data folder (Phase 1, Phase 2, replacement lists, seed log); PSU attributes also in File A (`Psu_*`) |
-| Value labels | None | Present on survey variables |
-| Security-exclusion pipeline, LGA map, phases | Yes | Not carried over |
 
 ## Running it
 
@@ -108,29 +94,6 @@ The pipeline loads only the survey variables it uses, listed in `do_files/keep_s
 ```bash
 py do_files/tools/make_keep_vars.py "<path to File A .dta>"
 ```
-
-## Open assumptions for the study team
-
-- **Stage-1 PSU weight.** Built in step 2 from `Sampled_PSUs/`. Priority PSUs (100 per
-  department) were drawn by systematic PPS on the frame's population estimate, probability
-  `100 * est_pop / S_d`. Replacements came off a randomly ordered list (order unrelated to size),
-  so a cell's probability of being fielded is that probability plus `(1 - it) * k_d / list size`.
-  Assumptions: "Phase 1" and "Phase 2" were drawn together and are one PPS sample (the exact
-  two-pass probability differs by under 3%); the number of replacements fielded is treated as
-  fixed; Sinematiali's replacements, taken out of strict list order, are treated as random. Step 12
-  shows the estimates move by at most about 0.2 points at the department level. See the header of
-  step 2.
-- **One selected child per household.** Coverage is for the selected child with the household
-  as the unit, as in Nigeria. A child-level weight (number of eligible children in the
-  household) is not applied. See the header of step 2.
-- **Interviews with no eligible child.** 14 of the 1,817 consented interviews have no selected
-  3 to 59 month child. They are treated as out of scope (excluded from numerator and
-  denominator), so the analytic sample is 1,803 households, not 1,817.
-- **Reasons for non-coverage.** The questionnaire has no "not visited" or "not aware" reason
-  codes, so "campaign missed the household" is defined by T.02 (no distributor visit). Lack of
-  trust (T.03 = 9) is put on the implementer side, as in Nigeria. See the header of step 9.
-- **Encoding.** The delivered files store the accent in "Sinematiali", "Guiembe" and "Sediogo"
-  in a different encoding. Step 1 rebuilds plain-ASCII names.
 
 ## Repository layout
 
