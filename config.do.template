@@ -1,0 +1,27 @@
+/*==============================================================================
+USER-SPECIFIC CONFIGURATION TEMPLATE (Cote d'Ivoire SMC coverage pipeline)
+================================================================================
+
+Instructions:
+1. Copy this file to config.do:
+   - Windows: copy config.do.template config.do
+   - macOS/Linux: cp config.do.template config.do
+
+2. Edit config.do to set your two local paths (below)
+
+3. config.do is gitignored - never commit it to version control
+
+==============================================================================*/
+
+// work_root is the project folder that holds ALL data and outputs (nothing is
+// stored in the repo). data_root is the folder with the delivered no-PII files
+// (the folder that contains CI_SMC_Household_merged_Listing_survey_PSU_Tracker_No_PII.dta).
+//
+//   global work_root "C:/Users/YourName/Documents/.../CIV SMC Coverage"
+//   global data_root "$work_root/Data_NoPII"
+//
+// Outputs are written to $work_root/Pipeline_outputs, $work_root/Results
+// (and Results/Stata_versions, Results/Figures) and $work_root/Log.
+
+// - Use forward slashes (/) in paths, even on Windows
+// - Use quotes if the path contains spaces
