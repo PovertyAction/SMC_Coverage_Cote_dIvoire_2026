@@ -54,7 +54,7 @@ child's last cycle refer to cycle 4.
 | 20 | `20_frame_vs_community.do` | Frame density and listed-households-to-modelled-population ratio against coverage (terciles, models). |
 | 21 | `21_child_age_sensitivity.do` | Age quality (heaping, bunching at 3 and 59 months, agreement of D.04, R.08, date of birth, birth year, R.09) and coverage under stricter age rules. |
 
-Steps 13 to 21 are ported from Nigeria steps 12 to 20 (see `Results/CIV_HANDOFF_from_Nigeria_analysis.md`).
+Steps 13 to 21 are descriptive and diagnostic analyses of the coverage estimates.
 They need the helper file `helpers_tables.do`, which defines the adherence-group, department and
 urban/rural column sets. Adherence groups: full course; less than full course but visited (a Day 1
 dose, or a reported distributor visit); not visited (no Day 1 dose and no reported visit).
