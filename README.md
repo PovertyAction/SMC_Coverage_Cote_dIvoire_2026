@@ -44,6 +44,22 @@ child's last cycle refer to cycle 4.
 | 10 | `10_coverage_by_subarea.do` | Coverage by sub-area (the seven `lga_name` areas) within department. |
 | 11 | `11_recall_period_summary.do` | Days between interview and the end of each SMC cycle. |
 | 12 | `12_weight_sensitivity.do` | Headline estimates under four weightings: main, PPS weight for every PSU, nonresponse only, unweighted. |
+| 13 | `13_coverage_gap_anatomy.do` | Where children are lost in the delivery chain (visit, Day 1, 2, 3), quality of delivery, reasons by dose, persistence across the four cycles, adverse reactions and cards. Columns: adherence group, department, urban/rural. |
+| 14 | `14_missed_household_pattern.do` | Are the missed households scattered or clustered? Variance by sub-area, PSU, compound; PSU bins against independent misses; who is missed within a PSU; profile of visited and unvisited households. |
+| 15 | `15_household_respondent_profiles.do` | Household, respondent and child characteristics by adherence group and department. |
+| 16 | `16_attitudes_knowledge_satisfaction.do` | Knowledge of SMC, beliefs, satisfaction with distributors (AD.01-AD.12), how households were told, handling of the Day 2/3 drugs. By adherence group, department, urban/rural, wealth and respondent. |
+| 17 | `17_diversion_outside_campaign.do` | SMC outside the campaign, refusal and hiding, saving medicine, diversion, older and other children receiving SMC. |
+| 18 | `18_urban_rural_gap.do` | Urban minus rural gap (unadjusted, department only, full controls) and the department x urban interaction. |
+| 19 | `19_design_effects_weights.do` | Weight summary and design effects (deff, effective sample size, Kish effect, implied rho) for the headline indicators. |
+| 20 | `20_frame_vs_community.do` | Frame density and listed-households-to-modelled-population ratio against coverage (terciles, models). |
+| 21 | `21_child_age_sensitivity.do` | Age quality (heaping, bunching at 3 and 59 months, agreement of D.04, R.08, date of birth, birth year, R.09) and coverage under stricter age rules. |
+
+Steps 13 to 21 are ported from Nigeria steps 12 to 20 (see `Results/CIV_HANDOFF_from_Nigeria_analysis.md`).
+They need the helper file `helpers_tables.do`, which defines the adherence-group, department and
+urban/rural column sets. Adherence groups: full course; less than full course but visited (a Day 1
+dose, or a reported distributor visit); not visited (no Day 1 dose and no reported visit).
+Multi-select items (S.02, S.07, T.08, AE.01, AB.02, AB.05a, AG.02, AG.04, Y.02) are shown as
+"option N" because the option text is not in the delivered data.
 
 ## Running it
 

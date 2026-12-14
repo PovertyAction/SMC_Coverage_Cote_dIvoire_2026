@@ -47,6 +47,12 @@ may be displayed. IPA approves Claude for Public and Internal data only.
 - Pipeline steps 0 to 12 run end to end on the first delivery (December 2026). The stage-1 PSU
   weight was added on 8 December 2026 (earlier estimates treated PSUs as self-weighting); step 12
   compares the weightings.
+- Steps 13 to 20 (gap anatomy, missed-household pattern, profiles, knowledge and attitudes by
+  adherence group, diversion, urban/rural gap, design effects, frame vs community) were added on
+  13 December 2026 and ported from Nigeria steps 12 to 20. They share `helpers_tables.do`. They
+  read survey items straight from File A, so they need no change to `keep_survey_vars.do`.
+  Multi-select option text is not in the delivered data (shown as "option N").
+  Steps do not hard-code the respondent count: they read it from the data.
 - Open assumptions for the study team are listed in the README: how the stage-1 weight treats
   the replacement PSUs, child-level weighting, interviews with no eligible child, and the
   definition of "campaign missed the household" in step 9.

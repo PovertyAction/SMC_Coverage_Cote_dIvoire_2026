@@ -41,6 +41,11 @@
 *                                  and models, 08 robustness, 09 reasons for
 *                                  non-coverage, 10 by sub-area, 11 recall
 *                                  period, 12 sensitivity to the stage-1 weight
+*   13-20 gap analysis (ported from Nigeria steps 12-20; helpers_tables.do):
+*                                  13 gap anatomy, 14 missed-household pattern,
+*                                  15 household/respondent profiles, 16 knowledge
+*                                  and attitudes, 17 diversion, 18 urban/rural
+*                                  gap, 19 design effects, 20 frame vs community
 *
 * Local paths: copy config.do.template to config.do (gitignored) and set
 *   global work_root "<project folder>"
@@ -115,7 +120,7 @@ log using "$logs/${logname}.log", replace text
 * Run the steps, timing each. Timings are appended to
 * $logs/step_timings.csv (run time stamp, step, script, seconds).
 * --------------------------------------------------------------
-local steps `" "0 00a_verify_data_format" "1 01_prep_merged_data" "2 02_calc_design_weights" "3 03_calc_nonresponse_weights" "4 04_construct_indicators" "5 05_construct_covariates" "6 06_coverage_indicators" "7 07_coverage_by_covariates" "8 08_robustness_indicators" "9 09_reasons_for_noncoverage" "10 10_coverage_by_subarea" "11 11_recall_period_summary" "12 12_weight_sensitivity" "'
+local steps `" "0 00a_verify_data_format" "1 01_prep_merged_data" "2 02_calc_design_weights" "3 03_calc_nonresponse_weights" "4 04_construct_indicators" "5 05_construct_covariates" "6 06_coverage_indicators" "7 07_coverage_by_covariates" "8 08_robustness_indicators" "9 09_reasons_for_noncoverage" "10 10_coverage_by_subarea" "11 11_recall_period_summary" "12 12_weight_sensitivity" "13 13_coverage_gap_anatomy" "14 14_missed_household_pattern" "15 15_household_respondent_profiles" "16 16_attitudes_knowledge_satisfaction" "17 17_diversion_outside_campaign" "18 18_urban_rural_gap" "19 19_design_effects_weights" "20 20_frame_vs_community" "21 21_child_age_sensitivity" "'
 local runstamp = subinstr("`c(current_date)' `c(current_time)'", ",", "", .)
 
 capture confirm file "$logs/step_timings.csv"
