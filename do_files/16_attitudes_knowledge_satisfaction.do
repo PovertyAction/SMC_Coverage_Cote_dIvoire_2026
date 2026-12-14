@@ -125,7 +125,8 @@ _pp "S know" "S.01 Has heard of SMC: % don't know" heard_dk
 _pp "S know" "S.01 Has heard of SMC, among those who gave an answer" heard_x
 foreach v of varlist s02_info_source_? s02_info_source_666 {
     local k = subinstr("`v'", "s02_info_source_", "", .)
-    _pp "S know" "S.02 Where they heard, among those who have heard: option `k' (text not in the data)" `v'
+    _optlab "1=Local leader|2=Religious leader|3=Health facility staff|4=Community health worker/SMC distributor|5=Radio|6=Printed materials|7=Television|8=Town announcer|9=Word of mouth|666=Other" `k'
+    _pp "S know" "S.02 Where they heard, among those who have heard: `r(lab)'" `v'
 }
 _pp "S know" "S.03 Heard the town announcer during the last campaign" ann
 _pp "S know" "S.04 Knows the purpose of SMC (mentions protecting children against malaria)" purpose
@@ -133,7 +134,8 @@ _pp "S know" "S.05 Knows which children are eligible (mentions children under 5)
 _pc "S know" "S.06 Why only children under five receive SMC" s06_why_under5 "1" ""
 foreach v of varlist s07_why_multi_dose_? s07_why_multi_dose_666 {
     local k = subinstr("`v'", "s07_why_multi_dose_", "", .)
-    _pp "S know" "S.07 Why the Day 2 and Day 3 doses matter: option `k' (text not in the data)" `v'
+    _optlab "1=Mentions completing the full course|2=Mentions full protection or effectiveness|666=Other correct response|4=Incorrect or don't know" `k'
+    _pp "S know" "S.07 Why the Day 2 and Day 3 doses matter: `r(lab)'" `v'
 }
 _pc "S know" "S.08 What to do after a reaction" s08_adverse_action "1" ""
 _pp "S know" "S.09 Believes SMC drugs protect children from malaria (% of all respondents)" effect
@@ -163,13 +165,15 @@ _pc "AD satisf" "AD.12 Did the distributor ask about allergies" ad12_allergy_ask
 _pp "T satisf" "T.07 Satisfied with how the distributor interacted with you, among reported recipients" sat
 foreach v of varlist t08_reason_dissatisfied_? t08_reason_dissatisfied_666 {
     local k = subinstr("`v'", "t08_reason_dissatisfied_", "", .)
-    _pp "T satisf" "T.08 Reason for dissatisfaction, among the dissatisfied: option `k' (text not in the data)" `v' "sat == 0"
+    _optlab "1=Distributor was rough with the child|2=Distributor was rude|3=Did not explain SMC adequately|4=Did not follow COVID-19 safety|666=Other" `k'
+    _pp "T satisf" "T.08 Reason for dissatisfaction, among the dissatisfied: `r(lab)'" `v' "sat == 0"
 }
 
 * ---- AE how households were told, follow-up, handling --------------------------------------------------------
 foreach v of varlist ae01_informed_how_? ae01_informed_how_666 {
     local k = subinstr("`v'", "ae01_informed_how_", "", .)
-    _pp "AE how told" "AE.01 How told a CDD would visit: option `k' (text not in the data)" `v'
+    _optlab "1=Told directly by the CDD|2=Phone call or text message|3=Community announcement|4=Another household member, neighbour or friend|5=Not told in advance, the CDD arrived unexpectedly|6=Not told and the CDD did not come|666=Other" `k'
+    _pp "AE how told" "AE.01 How told a CDD would visit: `r(lab)'" `v'
 }
 _pc "AE how told" "AE.06 Follow-up after the visit" ae06_check_return "1" ""
 _pp "AE how told" "AE.06 Any follow-up (codes 1-5)" followup

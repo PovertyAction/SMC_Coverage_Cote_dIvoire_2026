@@ -58,8 +58,9 @@ Steps 13 to 21 are descriptive and diagnostic analyses of the coverage estimates
 They need the helper file `helpers_tables.do`, which defines the adherence-group, department and
 urban/rural column sets. Adherence groups: full course; less than full course but visited (a Day 1
 dose, or a reported distributor visit); not visited (no Day 1 dose and no reported visit).
-Multi-select items (S.02, S.07, T.08, AE.01, AB.02, AB.05a, AG.02, AG.04, Y.02) are shown as
-"option N" because the option text is not in the delivered data.
+Multi-select items (S.02, S.07, T.08, AE.01, AB.02, AB.05a, AG.02, AG.04, Y.02) have no option
+text in the delivered data, so the steps take the labels from the XLSForm choice lists in
+`docs/Questionnaire/` (helper `_optlab`). Update them if the form changes.
 
 ## Running it
 

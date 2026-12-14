@@ -51,7 +51,8 @@ may be displayed. IPA approves Claude for Public and Internal data only.
   adherence group, diversion, urban/rural gap, design effects, frame vs community) were added on
   13 December 2026 and ported from Nigeria steps 12 to 20. They share `helpers_tables.do`. They
   read survey items straight from File A, so they need no change to `keep_survey_vars.do`.
-  Multi-select option text is not in the delivered data (shown as "option N").
+  Multi-select option text is not in the delivered data; labels come from the XLSForm choice
+  lists in `docs/Questionnaire/` via `_optlab`.
   Steps do not hard-code the respondent count: they read it from the data.
 - Open assumptions for the study team are listed in the README: how the stage-1 weight treats
   the replacement PSUs, child-level weighting, interviews with no eligible child, and the

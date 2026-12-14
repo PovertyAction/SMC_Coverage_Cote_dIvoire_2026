@@ -49,7 +49,7 @@ save `base'
 use hhid t03_reason_not_treated u03_reason_no_d2 u06_reason_no_d3 t06_replaced_dose t01b_blister_recognize ///
     t09_lead_mother_visit u02a_day2_replaced u07_replacement_dose u01b_days_after_day2 u04b_days_after_day3 ///
     x01a_reason_no_? x02_dot_cycle_? x03_all3_cycle_? ///
-    y02_reaction_type_? y03_reported y04_no_report_reason w02_no_card_reason w05_id_recorded ///
+    y02_reaction_type_? y02_reaction_type_666 y03_reported y04_no_report_reason w02_no_card_reason w05_id_recorded ///
     using "$merged_file", clear
 replace hhid = strtrim(hhid)
 merge 1:1 hhid using `base', keep(match) nogen
@@ -163,9 +163,10 @@ forvalues c = 1/4 {
 
 * ---- F. adverse reactions and the card ------------------------------------------------------------------
 _pp "F reactions" "Y.01 Child had an adverse reaction after the last cycle, all children" adv
-foreach v of varlist y02_reaction_type_? {
-    local k = substr("`v'", -1, 1)
-    _pp "F reactions" "Y.02 Type of reaction, among children with a reaction: option `k' (text not in the data)" `v' "adv == 1"
+foreach v of varlist y02_reaction_type_? y02_reaction_type_666 {
+    local k = subinstr("`v'", "y02_reaction_type_", "", .)
+    _optlab "1=Severe vomiting|2=Diarrhoea|3=Skin reaction or itch|4=Yellow eyes|5=Sleepiness|6=Fever|7=Loss of appetite|666=Other" `k'
+    _pp "F reactions" "Y.02 Type of reaction, among children with a reaction: `r(lab)'" `v' "adv == 1"
 }
 _pp "F reactions" "Y.03 Told the distributor or a health facility, among children with a reaction" rep "adv == 1"
 _pc "F reactions" "Y.04 Why the reaction was not reported" y04_no_report_reason "rep == 0" ""

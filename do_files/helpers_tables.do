@@ -218,6 +218,23 @@ program define _pm
 end
 
 capture program drop _pc
+* _optlab: look up the label of option code k in a "code=label|code=label" string (multi-select dummies).
+* Returns r(lab). Labels come from the XLSForm choice lists in docs/Questionnaire.
+capture program drop _optlab
+program define _optlab, rclass
+    args labs k
+    local rest `"`labs'"'
+    local out "option `k'"
+    while `"`rest'"' != "" {
+        gettoken part rest : rest, parse("|")
+        if `"`part'"' == "|" continue
+        local eq = strpos(`"`part'"', "=")
+        if `eq' == 0 continue
+        if strtrim(substr(`"`part'"', 1, `eq' - 1)) == "`k'" local out = strtrim(substr(`"`part'"', `eq' + 1, .))
+    }
+    return local lab `"`out'"'
+end
+
 program define _pc
     args block item var subc labs
     if `"`subc'"' == "" local subc "1"

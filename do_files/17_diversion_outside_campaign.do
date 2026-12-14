@@ -91,11 +91,13 @@ _pp "1 AB" "AB.05 Share of ALL households that obtained SMC medicines outside th
 _pm "1 AB" "AB.05b Times obtained in the past 12 months, among households that did: mean" ab05b "ab05 == 1"
 foreach v of varlist ab02_source_? ab02_source_666 {
     local k = subinstr("`v'", "ab02_source_", "", .)
-    _pp "1 AB" "AB.02 Where it is possible to obtain outside the campaign: option `k' (text not in the data)" `v'
+    _optlab "1=Family or friend|2=Health facility staff|3=Fixed point distribution|4=Unofficial fixed point distribution|5=Private purchase|6=SPAQ stored from a previous campaign|7=Campaign distributors outside the campaign period|666=Other" `k'
+    _pp "1 AB" "AB.02 Where it is possible to obtain outside the campaign: `r(lab)'" `v'
 }
 foreach v of varlist ab05a_source_hh_? ab05a_source_hh_666 {
     local k = subinstr("`v'", "ab05a_source_hh_", "", .)
-    _pp "1 AB" "AB.05a Where this household obtained it: option `k' (text not in the data)" `v' "ab05 == 1"
+    _optlab "1=Family or friend|2=Health facility staff|3=Fixed point distribution|4=Unofficial fixed point distribution|5=Private purchase|666=Other" `k'
+    _pp "1 AB" "AB.05a Where this household obtained it: `r(lab)'" `v' "ab05 == 1"
 }
 
 * ---- 2. Refusal (AG) ---------------------------------------------------------------------------------------------------
@@ -103,11 +105,13 @@ _pp "2 AG" "AG.01 Has ever refused SMC for the children: % yes" ag01
 _pp "2 AG" "AG.03 Anyone in the household refused or hid a child from SMC this campaign: % yes" ag03
 foreach v of varlist ag02_refuse_reason_? ag02_refuse_reason_666 ag02_refuse_reason_999 {
     local k = subinstr("`v'", "ag02_refuse_reason_", "", .)
-    _pp "2 AG" "AG.02 Reason for refusing, among households that have ever refused: option `k' (text not in the data)" `v' "ag01 == 1"
+    _optlab "1=Concern about side effects|2=Believed the child was not eligible|3=Child already sick|4=Religious or cultural reasons|5=Lack of trust in the campaign or health workers|6=Believed the drugs are not effective|7=Preferred other malaria prevention|8=Household absent or unavailable|9=Security or movement restrictions|666=Other|999=Don't know" `k'
+    _pp "2 AG" "AG.02 Reason for refusing, among households that have ever refused: `r(lab)'" `v' "ag01 == 1"
 }
 foreach v of varlist ag04_refuse_hide_reason_? ag04_refuse_hide_reason_666 ag04_refuse_hide_reason_999 {
     local k = subinstr("`v'", "ag04_refuse_hide_reason_", "", .)
-    _pp "2 AG" "AG.04 Reason for refusing or hiding this campaign, among households that did: option `k' (text not in the data)" `v' "ag03 == 1"
+    _optlab "1=Concern about side effects|2=Believed the child was not eligible|3=Child already sick|4=Religious or cultural reasons|5=Lack of trust in the campaign or health workers|6=Believed the drugs are not effective|7=Preferred other malaria prevention|8=Household absent or unavailable|9=Security or movement restrictions|666=Other|999=Don't know" `k'
+    _pp "2 AG" "AG.04 Reason for refusing or hiding this campaign, among households that did: `r(lab)'" `v' "ag03 == 1"
 }
 
 * ---- 3. Saving and diversion (AH) ---------------------------------------------------------------------------------
