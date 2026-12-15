@@ -10,7 +10,7 @@ table and the repository layout.
 - Python 3 with pandas, only for regenerating the variable keep-list
 - The delivered data (outside the repo): `Clean_data_noPII/` and `Sample/`
 - Optional: `just`, `uv`, `markdownlint-cli2`, and the Stata packages listed in
-  `.config/stata/stata_requirements.txt` (`just stata-setup` installs them)
+  `.config/stata/stata_requirements.txt` (`just stata-install-packages` installs them)
 
 > [!WARNING]
 > Never commit data, and never use AI assistants on data that may contain personally

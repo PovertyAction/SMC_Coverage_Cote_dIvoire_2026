@@ -122,12 +122,12 @@ py do_files/tools/make_keep_vars.py "<path to File A .dta>"
 │   ├── 00_globals.do           Paths (config, data, outputs)
 │   ├── 00_master.do            Runs the coverage pipeline, in order
 │   ├── 00a_verify_data_format.do
-│   ├── 01_ ... 11_*.do         Pipeline steps
+│   ├── 01_ ... 21_*.do         Pipeline steps
+│   ├── helpers_tables.do       Table programs shared by steps 13 to 21
 │   ├── keep_survey_vars.do     Generated list of survey variables to load
 │   └── tools/make_keep_vars.py Regenerates the list
-├── docs/                       Project documentation
-├── Justfile                    Convenience commands
-└── setup.do                    One-time package setup
+├── docs/                       Documentation, questionnaires (PDF), questions for the SMC team
+└── Justfile                    Convenience commands
 ```
 
 ## Development tools

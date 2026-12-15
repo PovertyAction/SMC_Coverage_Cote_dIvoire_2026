@@ -4,8 +4,8 @@
 #
 # Quick reference:
 #   just get-started           - Setup project environment
-#   just stata-setup           - One-time Stata setup (install setroot + packages)
-#   just stata-run             - Run the full pipeline (do_files/00_master.do)
+#   just stata-install-packages - Install the Stata packages listed in .config/stata
+#   just stata-run            - Run the full pipeline (do_files/00_master.do)
 #   just stata-do <file>       - Run any do-file
 #   just stata-config          - Show Stata configuration
 #   just help                  - Show available commands
@@ -58,8 +58,6 @@ update-reqs:
 # create virtual environment
 venv:
     uv sync
-    uv run python -m nbstata.install --sys-prefix --conf-file
-    uv run python -c "import re;from pathlib import Path;c=Path('.venv/etc/nbstata.conf');d=str(Path(r'{{ stata_cmd }}').parent);e='{{ stata_edition }}';t=re.sub(r'^stata_dir =.*$',lambda m:'stata_dir = '+d,c.read_text(),flags=re.MULTILINE);c.write_text(re.sub(r'^edition =.*$',lambda m:'edition = '+e,t,flags=re.MULTILINE))"
     uv tool install pre-commit
     uv run pre-commit install
 
@@ -97,18 +95,6 @@ stata-run:
     "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "do_files/00_master.do"
     @echo "Pipeline running. Check the log file: 00_master.log"
 
-# Run one-time project setup (install setroot and packages)
-[windows]
-stata-setup: venv
-    @echo "Running one-time project setup..."
-    @& "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "setup.do"
-
-# Run one-time project setup (install setroot and packages)
-[unix]
-stata-setup: venv
-    @echo "Running one-time project setup..."
-    "{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do "setup.do"
-
 # ==============================================================================
 # SETUP & INSTALLATION
 # ==============================================================================
@@ -142,50 +128,6 @@ stata-install-packages: stata-check-installation
     @echo "Installing Stata packages from requirements..."
     @"{{ stata_cmd }}" {{ stata_options }} {{ stata_mode }} do ".config/stata/install_packages.do"
     @echo "Check Stata installation..."
-
-# ==============================================================================
-# ADVANCED - Python/Jupyter integration
-# Requires: uv, Python, nbstata setup (run 'just get-started' first)
-# ==============================================================================
-
-# Launch Jupyter Lab for interactive analysis
-lab:
-    uv run jupyter lab
-
-# ==============================================================================
-# DOCUMENTATION & REPORTS
-# ==============================================================================
-
-# Render analysis report with Stata outputs
-render-report path:
-    @echo "Rendering analysis report..."
-    quarto render {{ path }}
-
-# Render report as html
-render-html path:
-    @echo "Rendering analysis report as HTML..."
-    quarto render {{ path }} --to html
-
-# Render report as PDF
-render-pdf path:
-    @echo "Rendering analysis report as PDF..."
-    quarto render {{ path }} --to typst
-
-# Render report as DOCX (Word)
-render-docx path:
-    @echo "Rendering analysis report as DOCX..."
-    quarto render {{ path }} --to docx
-    @echo "Adding custom cover page..."
-    uv run python reports/merge_cover_page.py
-
-# Preview analysis report
-preview-report path:
-    quarto preview {{ path }}
-
-# Convert PDF figures to PNG for DOCX compatibility
-convert-figures:
-    @echo "Converting PDF figures to PNG..."
-    uv run python reports/convert_figures.py
 
 # ==============================================================================
 # CODE QUALITY & FORMATTING
@@ -263,7 +205,7 @@ fmt-all: lint-py fmt-python fmt-markdown lint-stata
 help:
     @echo "=== PROJECT COMMANDS ==="
     @echo "just get-started          - Initial setup (install tools + create venv)"
-    @echo "just stata-setup          - One-time Stata setup (install setroot + packages)"
+    @echo "just stata-install-packages - Install the Stata packages"
     @echo "just stata-config         - Show Stata configuration"
     @echo "just system-info          - Display system information"
     @echo ""
@@ -284,7 +226,7 @@ pre-commit-run:
 
 [windows]
 pre-install:
-    winget install astral-sh.uv Git.Git GitHub.cli Posit.Quarto OpenJS.NodeJS
+    winget install astral-sh.uv Git.Git GitHub.cli OpenJS.NodeJS
     npm install -g markdownlint-cli2
 
 [linux]
@@ -294,4 +236,3 @@ pre-install:
 [macos]
 pre-install:
     brew install uv gh markdownlint-cli2
-    brew install --cask quarto
